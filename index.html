@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azerchat | Your Trusty Companion</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='21' y='19' width='58' height='58' rx='2' fill='%23D4AF37'/%3E%3Crect x='21' y='19' width='58' height='58' rx='2' transform='rotate(45 50 48)' fill='%23D4AF37'/%3E%3Ccircle cx='50' cy='48' r='24' fill='%23EF3340'/%3E%3Cpath d='M26 48a24 24 0 0 1 48 0H26z' fill='%2300B5E2'/%3E%3Cpath d='M27 56h46a24 24 0 0 1-46 0z' fill='%23509E2F'/%3E%3Crect x='38.5' y='36.5' width='23' height='23' fill='%23FFFFFF'/%3E%3Crect x='38.5' y='36.5' width='23' height='23' transform='rotate(45 50 48)' fill='%23FFFFFF'/%3E%3Cpath d='M50 38c-2.5 4-5.5 7-5.5 11 0 3.5 2.4 6 5.5 6s5.5-2.5 5.5-6c0-4-3-7-5.5-11z' fill='%23FF5E13'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --sidebar: #111622;
+      --panel: #161d2c;
+      --input: #1e2638;
+      --border: #283248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00b5e2;
+      --accent-hover: #0298bd;
+      --danger: #ef3340;
+      --font-size: 15px;
+    }
+
+    body.light {
+      --bg: #f8fafc;
+      --sidebar: #f1f5f9;
+      --panel: #ffffff;
+      --input: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      font-size: var(--font-size);
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 260px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.2s ease;
+    }
+
+    #sidebar.collapsed {
+      width: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
+    .sidebar-top {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .new-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #08101c;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .new-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .history-header {
+      padding: 12px 16px 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    #history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .hist-item:hover {
+      background: var(--input);
+      color: var(--text);
+    }
+
+    .hist-item.active {
+      background: rgba(0, 181, 226, 0.14);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .hist-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .hist-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 4px;
+    }
+
+    .hist-del:hover {
+      color: var(--danger);
+    }
+
+    /* Main Column */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn, select {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    .btn.on {
+      background: rgba(0, 181, 226, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Chat Area */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 440px;
+      color: var(--muted);
+    }
+
+    .empty-logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+    }
+
+    .empty-state h2 {
+      color: var(--text);
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .msg-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .msg-row.user .avatar {
+      background: #2563eb;
+      color: white;
+    }
+
+    .msg-row.ai .avatar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 2px;
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 14px;
+      max-width: 80%;
+      line-height: 1.55;
+      word-wrap: break-word;
+    }
+
+    .msg-row.user .bubble {
+      background: #2563eb;
+      color: white;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-row.ai .bubble {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+    }
+
+    .bubble img {
+      max-width: 240px;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .bubble pre {
+      background: #070a10;
+      color: #38bdf8;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-family: monospace;
+      font-size: 0.86em;
+    }
+
+    .bubble code {
+      background: rgba(148, 163, 184, 0.16);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Footer Input */
+    footer {
+      padding: 12px 20px 18px;
+      background: var(--bg);
+    }
+
+    .composer {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+    }
+
+    #preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #preview-img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .icon-action {
+      background: var(--input);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-action:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .icon-action.recording {
+      background: rgba(239, 51, 64, 0.18);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.95rem;
+      resize: none;
+      height: 24px;
+      max-height: 140px;
+      line-height: 1.45;
+      outline: none;
+      padding: 5px 4px;
+    }
+
+    #send-btn {
+      background: var(--accent);
+      color: #08101c;
+      border: none;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    #send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Settings Modal */
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      width: 92%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .field input[type="password"] {
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--input);
+      border-radius: 999px;
+      outline: none;
+      border: 1px solid var(--border);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--panel);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--panel);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <aside id="sidebar">
+    <div class="sidebar-top">
+      <button class="new-btn" onclick="newChat()">+ New Chat</button>
+    </div>
+    <div class="history-header">History</div>
+    <div id="history-list"></div>
+  </aside>
+
+  <div class="main">
+    <header>
+      <div class="header-left">
+        <button class="btn" onclick="toggleSidebar()">☰</button>
+        <div class="brand">
+          <div class="brand-icon"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="goldGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="65%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#996515"/>
+    </radialGradient>
+    <linearGradient id="flameGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#D9261C"/>
+      <stop offset="55%" stop-color="#FF5E13"/>
+      <stop offset="100%" stop-color="#FFD11A"/>
+    </linearGradient>
+    <clipPath id="shieldClip">
+      <circle cx="50" cy="48" r="24"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Golden Eight-Pointed Star (Rub el Hizb) -->
+  <rect x="21" y="19" width="58" height="58" rx="2" fill="url(#goldGrad)" stroke="#7A5210" stroke-width="1.2"/>
+  <rect x="21" y="19" width="58" height="58" rx="2" transform="rotate(45 50 48)" fill="url(#goldGrad)" stroke="#7A5210" stroke-width="1.2"/>
+  
+  <!-- Inner Decorative Gold Disc -->
+  <circle cx="50" cy="48" r="28.5" fill="url(#goldGrad)" stroke="#7A5210" stroke-width="1"/>
+
+  <!-- Tricolor Circular Shield -->
+  <g clip-path="url(#shieldClip)">
+    <rect x="24" y="24" width="52" height="16" fill="#00B5E2"/>
+    <rect x="24" y="40" width="52" height="16" fill="#EF3340"/>
+    <rect x="24" y="56" width="52" height="16" fill="#509E2F"/>
+  </g>
+  <circle cx="50" cy="48" r="24" stroke="url(#goldGrad)" stroke-width="2.2"/>
+
+  <!-- White Eight-Pointed Star inside Shield -->
+  <rect x="38.5" y="36.5" width="23" height="23" fill="#FFFFFF"/>
+  <rect x="38.5" y="36.5" width="23" height="23" transform="rotate(45 50 48)" fill="#FFFFFF"/>
+
+  <!-- Central Red/Gold Flame (Allah / Fire Emblem) -->
+  <path d="M50 37.5C47.5 41.5 44.5 44.5 44.5 48.8C44.5 52.3 46.9 55 50 55C53.1 55 55.5 52.3 55.5 48.8C55.5 44.5 52.5 41.5 50 37.5Z" fill="url(#flameGrad)"/>
+  <path d="M50 41.5C48.5 44 46.8 46 46.8 48.8C46.8 50.8 48.2 52.3 50 52.3C51.8 52.3 53.2 50.8 53.2 48.8C53.2 46 51.5 44 50 41.5Z" fill="#FFF275" opacity="0.85"/>
+  <path d="M45.5 45.5C43.5 47.2 42.8 49.8 44.2 52.2C45.3 54 47.4 55 50 55C47.8 53.6 46.5 51.3 46.5 48.8C46.5 47.5 46 46.4 45.5 45.5Z" fill="#EF3340"/>
+  <path d="M54.5 45.5C56.5 47.2 57.2 49.8 55.8 52.2C54.7 54 52.6 55 50 55C52.2 53.6 53.5 51.3 53.5 48.8C53.5 47.5 54 46.4 54.5 45.5Z" fill="#EF3340"/>
+
+  <!-- Bottom Wreath: Wheat Ears & Oak Leaves -->
+  <path d="M31 74C25 69 22 61 23 53" stroke="#E5B83B" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M69 74C75 69 78 61 77 53" stroke="#E5B83B" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="24" cy="64" rx="2.2" ry="4.5" transform="rotate(-30 24 64)" fill="#F3C64F"/>
+  <ellipse cx="22" cy="58" rx="2.2" ry="4.5" transform="rotate(-15 22 58)" fill="#F3C64F"/>
+  <ellipse cx="28" cy="70" rx="2.2" ry="4.5" transform="rotate(-45 28 70)" fill="#F3C64F"/>
+  <ellipse cx="76" cy="64" rx="2.2" ry="4.5" transform="rotate(30 76 64)" fill="#F3C64F"/>
+  <ellipse cx="78" cy="58" rx="2.2" ry="4.5" transform="rotate(15 78 58)" fill="#F3C64F"/>
+  <ellipse cx="72" cy="70" rx="2.2" ry="4.5" transform="rotate(45 72 70)" fill="#F3C64F"/>
+  <!-- Oak Leaves -->
+  <path d="M35 79C39 82 45 83 50 83C55 83 61 82 65 79" stroke="#509E2F" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="43" cy="82" r="2.2" fill="#D4AF37"/>
+  <circle cx="57" cy="82" r="2.2" fill="#D4AF37"/>
+  <!-- Tricolor Ribbon Tie -->
+  <path d="M44 83L50 86L56 83" stroke="#EF3340" stroke-width="2.5" stroke-linecap="round"/>
+</svg></div>
+          <span>AzerChat</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <select id="lang-select" title="Language / Voice">
+          <option value="az-AZ">🇦🇿 Azərbaycanca</option>
+          <option value="en-US">🇬🇧 English</option>
+          <option value="tr-TR">🇹🇷 Türkçe</option>
+          <option value="ru-RU">🇷🇺 Русский</option>
+          <option value="auto">🌐 Auto-Detect</option>
+        </select>
+        <button id="voice-btn" class="btn on" onclick="toggleVoice()">🔊 Voice: ON</button>
+        <button class="btn" onclick="openModal()">Settings</button>
+      </div>
+    </header>
+
+    <div id="chat"></div>
+
+    <footer>
+      <div class="composer">
+        <div id="preview-bar">
+          <img id="preview-img" src="" alt="Preview" />
+          <span id="preview-name" style="font-size:0.84rem; color:var(--muted); flex:1;"></span>
+          <button class="btn" onclick="clearImage()">×</button>
+        </div>
+
+        <div class="input-row">
+          <input type="file" id="file-input" accept="image/*" hidden onchange="onImagePick(event)" />
+          <button class="icon-action" onclick="document.getElementById('file-input').click()" title="Upload Image">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </button>
+
+          <button id="mic-btn" class="icon-action" onclick="toggleMic()" title="Voice Input">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>
+            </svg>
+          </button>
+
+          <textarea id="prompt" rows="1" placeholder="Message AzerChat..."></textarea>
+          <button id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="modal">
+    <div class="modal-card">
+      <h3>Settings</h3>
+
+      <div class="field">
+        <div class="field-header"><span>Gemini API Key</span></div>
+        <input type="password" id="api-key" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="field">
+        <div class="field-header">
+          <span>Text Size</span>
+          <span id="size-val">15px</span>
+        </div>
+        <input type="range" id="size-slider" min="13" max="19" value="15" oninput="updateSliders()" />
+      </div>
+
+      <div class="field">
+        <div class="field-header">
+          <span>Voice Speed</span>
+          <span id="speed-val">1.0x</span>
+        </div>
+        <input type="range" id="speed-slider" min="0.7" max="1.4" step="0.1" value="1.0" oninput="updateSliders()" />
+      </div>
+
+      <div class="field">
+        <div class="field-header"><span>Theme</span></div>
+        <select id="theme-select">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" style="color:var(--danger);" onclick="wipeHistory()">Clear History</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancel</button>
+          <button class="btn on" onclick="saveSettings()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AVATAR_LOGO = `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="goldGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="65%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#996515"/>
+    </radialGradient>
+    <linearGradient id="flameGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#D9261C"/>
+      <stop offset="55%" stop-color="#FF5E13"/>
+      <stop offset="100%" stop-color="#FFD11A"/>
+    </linearGradient>
+    <clipPath id="shieldClip">
+      <circle cx="50" cy="48" r="24"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Golden Eight-Pointed Star (Rub el Hizb) -->
+  <rect x="21" y="19" width="58" height="58" rx="2" fill="url(#goldGrad)" stroke="#7A5210" stroke-width="1.2"/>
+  <rect x="21" y="19" width="58" height="58" rx="2" transform="rotate(45 50 48)" fill="url(#goldGrad)" stroke="#7A5210" stroke-width="1.2"/>
+  
+  <!-- Inner Decorative Gold Disc -->
+  <circle cx="50" cy="48" r="28.5" fill="url(#goldGrad)" stroke="#7A5210" stroke-width="1"/>
+
+  <!-- Tricolor Circular Shield -->
+  <g clip-path="url(#shieldClip)">
+    <rect x="24" y="24" width="52" height="16" fill="#00B5E2"/>
+    <rect x="24" y="40" width="52" height="16" fill="#EF3340"/>
+    <rect x="24" y="56" width="52" height="16" fill="#509E2F"/>
+  </g>
+  <circle cx="50" cy="48" r="24" stroke="url(#goldGrad)" stroke-width="2.2"/>
+
+  <!-- White Eight-Pointed Star inside Shield -->
+  <rect x="38.5" y="36.5" width="23" height="23" fill="#FFFFFF"/>
+  <rect x="38.5" y="36.5" width="23" height="23" transform="rotate(45 50 48)" fill="#FFFFFF"/>
+
+  <!-- Central Red/Gold Flame (Allah / Fire Emblem) -->
+  <path d="M50 37.5C47.5 41.5 44.5 44.5 44.5 48.8C44.5 52.3 46.9 55 50 55C53.1 55 55.5 52.3 55.5 48.8C55.5 44.5 52.5 41.5 50 37.5Z" fill="url(#flameGrad)"/>
+  <path d="M50 41.5C48.5 44 46.8 46 46.8 48.8C46.8 50.8 48.2 52.3 50 52.3C51.8 52.3 53.2 50.8 53.2 48.8C53.2 46 51.5 44 50 41.5Z" fill="#FFF275" opacity="0.85"/>
+  <path d="M45.5 45.5C43.5 47.2 42.8 49.8 44.2 52.2C45.3 54 47.4 55 50 55C47.8 53.6 46.5 51.3 46.5 48.8C46.5 47.5 46 46.4 45.5 45.5Z" fill="#EF3340"/>
+  <path d="M54.5 45.5C56.5 47.2 57.2 49.8 55.8 52.2C54.7 54 52.6 55 50 55C52.2 53.6 53.5 51.3 53.5 48.8C53.5 47.5 54 46.4 54.5 45.5Z" fill="#EF3340"/>
+
+  <!-- Bottom Wreath: Wheat Ears & Oak Leaves -->
+  <path d="M31 74C25 69 22 61 23 53" stroke="#E5B83B" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M69 74C75 69 78 61 77 53" stroke="#E5B83B" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="24" cy="64" rx="2.2" ry="4.5" transform="rotate(-30 24 64)" fill="#F3C64F"/>
+  <ellipse cx="22" cy="58" rx="2.2" ry="4.5" transform="rotate(-15 22 58)" fill="#F3C64F"/>
+  <ellipse cx="28" cy="70" rx="2.2" ry="4.5" transform="rotate(-45 28 70)" fill="#F3C64F"/>
+  <ellipse cx="76" cy="64" rx="2.2" ry="4.5" transform="rotate(30 76 64)" fill="#F3C64F"/>
+  <ellipse cx="78" cy="58" rx="2.2" ry="4.5" transform="rotate(15 78 58)" fill="#F3C64F"/>
+  <ellipse cx="72" cy="70" rx="2.2" ry="4.5" transform="rotate(45 72 70)" fill="#F3C64F"/>
+  <!-- Oak Leaves -->
+  <path d="M35 79C39 82 45 83 50 83C55 83 61 82 65 79" stroke="#509E2F" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="43" cy="82" r="2.2" fill="#D4AF37"/>
+  <circle cx="57" cy="82" r="2.2" fill="#D4AF37"/>
+  <!-- Tricolor Ribbon Tie -->
+  <path d="M44 83L50 86L56 83" stroke="#EF3340" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+
+    const chatEl = document.getElementById('chat');
+    const promptEl = document.getElementById('prompt');
+    const sendBtn = document.getElementById('send-btn');
+    const micBtn = document.getElementById('mic-btn');
+    const voiceBtn = document.getElementById('voice-btn');
+    const langSelect = document.getElementById('lang-select');
+    const historyListEl = document.getElementById('history-list');
+
+    let sessions = JSON.parse(localStorage.getItem('azerchat_v4_sessions') || '[]');
+    let currentId = null;
+    let voiceOn = localStorage.getItem('azerchat_v4_voice') !== 'false';
+    let voiceSpeed = parseFloat(localStorage.getItem('azerchat_v4_speed') || '1.0');
+    let imgBase64 = null;
+    let imgMime = null;
+    let imgUrl = null;
+    let recognition = null;
+    let isListening = false;
+
+    // Enter to Send
+    promptEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    promptEl.addEventListener('input', function () {
+      this.style.height = '24px';
+      this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPreferences();
+      renderSidebar();
+      if (sessions.length > 0) {
+        openSession(sessions[0].id);
+      } else {
+        newChat();
+      }
+      if (!localStorage.getItem('azerchat_v4_key')) {
+        openModal();
+      }
+    });
+
+    function loadPreferences() {
+      const key = localStorage.getItem('azerchat_v4_key') || '';
+      const size = localStorage.getItem('azerchat_v4_size') || '15';
+      const theme = localStorage.getItem('azerchat_v4_theme') || 'dark';
+      const lang = localStorage.getItem('azerchat_v4_lang') || 'az-AZ';
+
+      document.getElementById('api-key').value = key;
+      document.getElementById('size-slider').value = size;
+      document.getElementById('speed-slider').value = voiceSpeed;
+      document.getElementById('theme-select').value = theme;
+      langSelect.value = lang;
+
+      document.documentElement.style.setProperty('--font-size', size + 'px');
+      document.body.classList.toggle('light', theme === 'light');
+      updateSliders();
+      updateVoiceBtn();
+    }
+
+    function updateSliders() {
+      const s = document.getElementById('size-slider').value;
+      const sp = parseFloat(document.getElementById('speed-slider').value).toFixed(1);
+      document.getElementById('size-val').textContent = s + 'px';
+      document.getElementById('speed-val').textContent = sp + 'x';
+    }
+
+    function openModal() {
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    function saveSettings() {
+      const key = document.getElementById('api-key').value.trim();
+      const size = document.getElementById('size-slider').value;
+      const speed = document.getElementById('speed-slider').value;
+      const theme = document.getElementById('theme-select').value;
+
+      if (key) localStorage.setItem('azerchat_v4_key', key);
+      localStorage.setItem('azerchat_v4_size', size);
+      localStorage.setItem('azerchat_v4_speed', speed);
+      localStorage.setItem('azerchat_v4_theme', theme);
+      localStorage.setItem('azerchat_v4_lang', langSelect.value);
+
+      voiceSpeed = parseFloat(speed);
+      loadPreferences();
+      closeModal();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+
+    function toggleVoice() {
+      voiceOn = !voiceOn;
+      localStorage.setItem('azerchat_v4_voice', voiceOn);
+      updateVoiceBtn();
+      if (!voiceOn && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function updateVoiceBtn() {
+      voiceBtn.textContent = voiceOn ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+      voiceBtn.classList.toggle('on', voiceOn);
+    }
+
+    function detectLanguage(text) {
+      if (/[əƏ]/.test(text)) return 'az-AZ';
+      if (/[а-яА-ЯёЁ]/.test(text)) return 'ru-RU';
+      if (/[ğĞüÜşŞıİöÖçÇ]/.test(text)) return 'tr-TR';
+      return 'en-US';
+    }
+
+    function speakText(text) {
+      if (!voiceOn || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      let clean = text
+        .replace(/```[\s\S]*?```/g, ' Code snippet. ')
+        .replace(/[*#`_~]/g, '')
+        .trim();
+
+      if (!clean) return;
+
+      const selectedLang = langSelect.value === 'auto' ? detectLanguage(clean) : langSelect.value;
+      const voices = window.speechSynthesis.getVoices();
+      const utter = new SpeechSynthesisUtterance();
+
+      if (selectedLang === 'az-AZ') {
+        const azVoice = voices.find(v => v.lang.toLowerCase().startsWith('az'));
+        if (azVoice) {
+          utter.voice = azVoice;
+          utter.lang = azVoice.lang;
+          utter.text = clean;
+        } else {
+          const trVoice = voices.find(v => v.lang.toLowerCase().startsWith('tr'));
+          if (trVoice) {
+            utter.voice = trVoice;
+            utter.lang = trVoice.lang;
+          } else {
+            utter.lang = 'tr-TR';
+          }
+          utter.text = clean.replace(/ə/g, 'e').replace(/Ə/g, 'E');
+        }
+      } else {
+        const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(selectedLang.slice(0, 2).toLowerCase()));
+        if (matchedVoice) utter.voice = matchedVoice;
+        utter.lang = selectedLang;
+        utter.text = clean;
+      }
+
+      utter.rate = voiceSpeed;
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function toggleMic() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('Voice input is supported in Google Chrome and Microsoft Edge.');
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = langSelect.value === 'auto' ? 'az-AZ' : langSelect.value;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('recording');
+      };
+
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        promptEl.value = (promptEl.value ? promptEl.value + ' ' : '') + spoken;
+        sendMessage();
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        micBtn.classList.remove('recording');
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('recording');
+      };
+
+      recognition.start();
+    }
+
+    function saveSessions() {
+      localStorage.setItem('azerchat_v4_sessions', JSON.stringify(sessions));
+      renderSidebar();
+    }
+
+    function getSession() {
+      return sessions.find(s => s.id === currentId);
+    }
+
+    function newChat() {
+      const s = {
+        id: 's_' + Date.now(),
+        title: 'New Chat',
+        interactionId: null,
+        messages: []
+      };
+      sessions.unshift(s);
+      currentId = s.id;
+      saveSessions();
+      renderEmpty();
+      clearImage();
+    }
+
+    function openSession(id) {
+      currentId = id;
+      renderSidebar();
+      const s = getSession();
+      if (!s || s.messages.length === 0) {
+        renderEmpty();
+        return;
+      }
+      chatEl.innerHTML = '';
+      s.messages.forEach(m => renderBubble(m.role, m.text, m.imgUrl));
+    }
+
+    function deleteSession(e, id) {
+      e.stopPropagation();
+      sessions = sessions.filter(s => s.id !== id);
+      saveSessions();
+      if (currentId === id) {
+        sessions.length ? openSession(sessions[0].id) : newChat();
+      }
+    }
+
+    function wipeHistory() {
+      sessions = [];
+      localStorage.removeItem('azerchat_v4_sessions');
+      newChat();
+      closeModal();
+    }
+
+    function renderSidebar() {
+      historyListEl.innerHTML = '';
+      sessions.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'hist-item' + (s.id === currentId ? ' active' : '');
+        item.onclick = () => openSession(s.id);
+
+        const span = document.createElement('span');
+        span.className = 'hist-title';
+        span.textContent = s.title;
+
+        const del = document.createElement('button');
+        del.className = 'hist-del';
+        del.textContent = '×';
+        del.onclick = (e) => deleteSession(e, s.id);
+
+        item.appendChild(span);
+        item.appendChild(del);
+        historyListEl.appendChild(item);
+      });
+    }
+
+    function renderEmpty() {
+      chatEl.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-logo">${AVATAR_LOGO}</div>
+          <h2>AzerChat</h2>
+          <p>Ask anything in any language, upload an image, or tap the microphone to talk.</p>
+        </div>
+      `;
+    }
+
+    function onImagePick(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        imgUrl = ev.target.result;
+        imgMime = file.type;
+        imgBase64 = imgUrl.split(',')[1];
+        document.getElementById('preview-img').src = imgUrl;
+        document.getElementById('preview-name').textContent = file.name;
+        document.getElementById('preview-bar').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      imgBase64 = null;
+      imgMime = null;
+      imgUrl = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('preview-bar').style.display = 'none';
+    }
+
+    function formatMarkdown(text) {
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderBubble(role, text, image = null, isTemp = false) {
+      const empty = chatEl.querySelector('.empty-state');
+      if (empty) empty.remove();
+
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + role;
+      if (isTemp) row.id = 'temp-msg';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      if (role === 'ai') {
+        avatar.innerHTML = AVATAR_LOGO;
+      } else {
+        avatar.textContent = 'You';
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = (image ? `<img src="${image}">` : '') + (isTemp ? text : formatMarkdown(text));
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      chatEl.appendChild(row);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return row;
+    }
+
+    async function sendMessage() {
+      const text = promptEl.value.trim();
+      if (!text && !imgBase64) return;
+
+      const apiKey = localStorage.getItem('azerchat_v4_key');
+      if (!apiKey) {
+        openModal();
+        return;
+      }
+
+      const session = getSession();
+      const msgText = text || 'Describe this image.';
+      const attachedBase64 = imgBase64;
+      const attachedMime = imgMime;
+      const attachedUrl = imgUrl;
+
+      if (session.messages.length === 0) {
+        session.title = msgText.slice(0, 30) + (msgText.length > 30 ? '...' : '');
+      }
+
+      session.messages.push({ role: 'user', text: msgText, imgUrl: attachedUrl });
+      saveSessions();
+      renderBubble('user', msgText, attachedUrl);
+
+      promptEl.value = '';
+      promptEl.style.height = '24px';
+      clearImage();
+      sendBtn.disabled = true;
+
+      renderBubble('ai', '...', null, true);
+
+      const sysInstruction = 'You are AzerChat, a natural, direct, and helpful conversational companion. Reply in the exact language the user writes or speaks in without sounding robotic.';
+      const finalInputText = session.interactionId ? msgText : `${sysInstruction}\n\nUser: ${msgText}`;
+
+      const payload = attachedBase64
+        ? [{ type: 'text', text: finalInputText }, { type: 'image', data: attachedBase64, mime_type: attachedMime }]
+        : finalInputText;
+
+      const body = {
+        model: 'gemini-3.5-flash-lite',
+        input: payload
+      };
+
+      if (session.interactionId) {
+        body.previous_interaction_id = session.interactionId;
+      }
+
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+        document.getElementById('temp-msg')?.remove();
+
+        if (data.error) {
+          renderBubble('ai', 'Error: ' + data.error.message);
+        } else {
+          if (data.id) session.interactionId = data.id;
+
+          let reply = data.output_text || '';
+          if (!reply && data.steps) {
+            for (const step of data.steps) {
+              if (step.type === 'model_output' && step.content) {
+                for (const block of step.content) {
+                  if (block.type === 'text') reply += block.text;
+                }
+              }
+            }
+          }
+
+          const output = reply || 'No response received.';
+          session.messages.push({ role: 'ai', text: output });
+          saveSessions();
+          renderBubble('ai', output);
+          speakText(output);
+        }
+      } catch (err) {
+        document.getElementById('temp-msg')?.remove();
+        renderBubble('ai', 'Connection failed. Check your internet or API key.');
+      } finally {
+        sendBtn.disabled = false;
+        promptEl.focus();
+      }
+    }
+  </script>
+</body>
+</html>
